@@ -1,0 +1,25 @@
+:root {
+    --background-grey: rgb(66, 66, 66);
+    --border-color: rgb(108, 108, 108);
+    --text-color: rgb(255, 255, 255)
+}
+
+html {
+    background-color: var(--background-grey);
+    color: var(--text-color);
+    font-family: Arial;
+}
+
+.navBar {
+    justify-content: left;
+    border-right: 2px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    max-width: clamp(7vw, 10%, 15vw);
+}
+
+.navButton {
+    user-select: none;
+    padding-left: 1vw;
+    padding-right: 1vw;
+}
