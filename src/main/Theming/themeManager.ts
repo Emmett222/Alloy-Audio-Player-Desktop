@@ -3,17 +3,23 @@
  * it with the default theme.
  * 
  * @author Emmett Grebe
- * @version 12-21-2026
+ * @version 12-23-2026
  */
-import { app, BrowserWindow, ipcMain } from 'electron'
-import fs, { watch } from 'node:fs';
-import { constants, copyFile } from 'node:fs/promises';
+import { app, BrowserWindow } from 'electron'
+import { watch } from 'node:fs';
+import { constants, copyFile, mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 let currentCssKey: string | null = null;
-const window = BrowserWindow.getFocusedWindow();
 
-function themeStartup() {
+/**
+ * Startup theme applying. Finds the theme file, creates it if missing, then applies it.
+ * Also makes a watcher to keep an eye on the theme file. If the watcher sees a changed,
+ * it changes the theme without having to restart the application.
+ * 
+ * @param mainWindow The main window of the program.
+ */
+export async function themeStartup(mainWindow: BrowserWindow) {
     let userDataPath: string;
     try { // If user somehow has no user data folder.
         userDataPath = app.getPath('userData');
@@ -22,34 +28,50 @@ function themeStartup() {
     }
 
     // File and folder names
-    const appFolderStr: string = "alloy-audio-player-desktop";
-    const themesFolderStr: string = "themes";
-    const appFolderPath = path.join(userDataPath, appFolderStr, themesFolderStr);
-    const defaultThemeStr: string = "AlloyTheme.css";
-    const fullStr: string = path.join(appFolderPath, defaultThemeStr);
+    const themesFolderPath = path.join(userDataPath, 'themes');
+    const themeFilePath = path.join(themesFolderPath, 'AlloyTheme.css');
+    const defaultSourcePath = app.isPackaged ? path.join(process.resourcesPath, 'AlloyTheme.css') : path.join(app.getAppPath(), 'resources', 'AlloyTheme.css');
 
+    await mkdir(themesFolderPath, { recursive: true }); // Does nothing if it already exists.
 
-    try { // If app folder already exists
-        const defaultStyle: string = fs.readFileSync(path.join(appFolderPath, defaultThemeStr), 'utf8');
-        try { // If the style file does exist.
-            applyCSS(defaultStyle);
-        } catch (error) { // If the style file does not exist.
-            copyFile(path.join(".", defaultThemeStr), path.join(appFolderPath, defaultThemeStr), constants.COPYFILE_EXCL).then((_) => applyCSS(fullStr));
-            applyCSS(fullStr);
+    try {
+        await copyFile(defaultSourcePath, themeFilePath, constants.COPYFILE_EXCL); // COPYFILE_EXCL makes it so that it doesn't overwrite if its already there.
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'EEXIST') { // Does nothing if the file already exists.
+            throw error;
         }
-    } catch (error) { // If app folder doesn't exist.
-        fs.mkdirSync(path.join(appFolderStr, themesFolderStr));
-        copyFile(path.join(".", defaultThemeStr), fullStr, constants.COPYFILE_EXCL).then((_) => applyCSS(fullStr));
-        applyCSS(fullStr);
     }
 
+    await applyCSS(themeFilePath, mainWindow);
+
+
     // Make the watcher to keep an eye ons the style file and update when it changes.
-    const watcher = watch(fullStr);
-    watcher.on('change', (_eventType, _filename) => {
-        applyCSS(fullStr);
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null
+    const watcher = watch(themesFolderPath);
+    watcher.once('change', (_eventType, filename) => {
+        // ~Keep in mind the OS will fire 3 change events from a single save.~
+        if (filename === 'AlloyTheme.css') { // Editors use atomic saves so this avoids a crash.
+            if (debounceTimer) clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                debounceTimer = null;
+                applyCSS(themeFilePath, mainWindow);
+            }, 100);
+        }
     })
+    mainWindow.on('close', () => {
+        watcher.close();
+        if (debounceTimer) clearTimeout(debounceTimer);
+    });
 }
 
-function applyCSS(rules: string) {
-    window?.webContents.insertCSS(rules).then((resultKey) => currentCssKey = resultKey);
+/**s
+ * Changes the CSS of the main window.
+ * 
+ * @param filepath Filepath to the CSS file.
+ * @param mainWindow The main window.
+ */
+async function applyCSS(filepath: string, mainWindow: BrowserWindow) {
+    if (currentCssKey) await mainWindow.webContents.removeInsertedCSS(currentCssKey);
+    const rules = await readFile(filepath, 'utf8');
+    currentCssKey = await mainWindow?.webContents.insertCSS(rules);
 }

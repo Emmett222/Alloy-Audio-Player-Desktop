@@ -2,6 +2,7 @@ import { app, shell, BrowserWindow, ipcMain } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { themeStartup } from './Theming/themeManager'
 
 function createWindow(): void {
   // Create the browser window.
@@ -24,6 +25,10 @@ function createWindow(): void {
   mainWindow.webContents.setWindowOpenHandler((details) => {
     shell.openExternal(details.url)
     return { action: 'deny' }
+  })
+
+  mainWindow.webContents.on('did-finish-load', () => {
+    themeStartup(mainWindow).catch(console.error);
   })
 
   // HMR for renderer base on electron-vite cli.
