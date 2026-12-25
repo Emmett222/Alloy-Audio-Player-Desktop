@@ -10,16 +10,50 @@ html {
     font-family: Arial;
 }
 
+body {
+    /* Odd glitch here. Needs these two to make it stay within the window and not overflow a tiny tiny tiny bit.*/
+    padding: 0px;
+    margin: 0px;
+}
+
+#all {
+    display: flex;
+    flex-direction: row;
+    height: 100vh;
+}
+
 .navBar {
-    justify-content: left;
     border-right: 2px solid var(--border-color);
     display: flex;
     flex-direction: column;
-    max-width: clamp(7vw, 10%, 15vw);
+    max-width: clamp(3cm, 15%, 10vw);
+    height: 100%;
 }
 
 .navButton {
+    border-radius: 10px;
     user-select: none;
+    margin-right: 1vw;
+
+    padding-top: 1vh;
+    padding-bottom: 1vh;
     padding-left: 1vw;
-    padding-right: 1vw;
+
+    transition: box-shadow 0.3s ease;
+}
+
+.navButton:hover {
+    box-shadow: 0px 4px 12px 0px #ffffff;
+}
+
+#mainAndPlayerContainer {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+#playerContainer {
+    border-top: 2px solid var(--border-color);
+    margin-top: auto;
+    width: 100%;
 }
