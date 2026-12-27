@@ -5,12 +5,10 @@
  * @author Emmett Grebe
  * @version 12-25-2026
  */
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, ipcMain } from 'electron'
 import { watch } from 'node:fs';
-import { constants, copyFile, mkdir, readFile } from 'node:fs/promises';
+import { constants, copyFile, mkdir, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-
-let currentCssKey: string | null = null;
 
 /**
  * Startup theme applying. Finds the theme file, creates it if missing, then applies it.
@@ -19,7 +17,7 @@ let currentCssKey: string | null = null;
  * 
  * @param mainWindow The main window of the program.
  */
-export async function themeStartup(mainWindow: BrowserWindow) {
+export async function iconStartup(mainWindow: BrowserWindow) {
     let userDataPath: string;
     try { // If user somehow has no user data folder.
         userDataPath = app.getPath('userData');
@@ -31,31 +29,33 @@ export async function themeStartup(mainWindow: BrowserWindow) {
     const iconsFolderPath = path.join(userDataPath, 'icons');
     const defaultIconsSourcePath = app.isPackaged ? path.join(process.resourcesPath) : path.join(app.getAppPath(), 'resources', 'icons');
 
-    await mkdir(themesFolderPath, { recursive: true }); // Does nothing if it already exists.
-
-    try {
-        await copyFile(defaultSourcePath, themeFilePath, constants.COPYFILE_EXCL); // COPYFILE_EXCL makes it so that it doesn't overwrite if its already there.
-    } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== 'EEXIST') { // Does nothing if the file already exists.
-            throw error;
+    await mkdir(iconsFolderPath, { recursive: true }); // Does nothing if it already exists.
+    const entries = await readdir(defaultIconsSourcePath, { withFileTypes: true });
+    entries.forEach(async (icon) => { // Put all the default icon images in the icons folder.
+        try {
+            const iconPath = path.join(defaultIconsSourcePath, icon.name);
+            await copyFile(iconPath, iconsFolderPath, constants.COPYFILE_EXCL); // COPYFILE_EXCL makes it so that it doesn't overwrite if its already there.
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== 'EEXIST') { // Does nothing if the file already exists.
+                throw error;
+            }
         }
-    }
-
-    await applyCSS(themeFilePath, mainWindow);
+    })
 
 
-    // Make the watcher to keep an eye ons the style file and update when it changes.
+
+
+    // Make the watcher to keep an eye ons the icons files and update when any of them changes.
     let debounceTimer: ReturnType<typeof setTimeout> | null = null
-    const watcher = watch(themesFolderPath);
-    watcher.once('change', (_eventType, filename) => {
+    const watcher = watch(iconsFolderPath);
+    watcher.once('change', (_eventType, _filename) => {
         // ~Keep in mind the OS will fire 3 change events from a single save.~
-        if (filename === 'AlloyTheme.css') { // Editors use atomic saves so this avoids a crash.
-            if (debounceTimer) clearTimeout(debounceTimer);
-            debounceTimer = setTimeout(() => {
-                debounceTimer = null;
-                applyCSS(themeFilePath, mainWindow);
-            }, 100);
-        }
+        if (debounceTimer) clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            debounceTimer = null;
+            mainWindow.webContents.send('icons:updated', readIcons())
+        }, 100);
+
     })
     mainWindow.on('close', () => {
         watcher.close();
@@ -63,14 +63,22 @@ export async function themeStartup(mainWindow: BrowserWindow) {
     });
 }
 
-/**s
- * Changes the CSS of the main window.
+/**
+ * Reads the icons from the program's icons folder and sends them to React via IPC.
+ * Sends through IPC because Chromium does not like reading raw file:// sources on a
+ * packaged program.
  * 
- * @param filepath Filepath to the CSS file.
- * @param mainWindow The main window.
+ * @returns A record of the filename, and the file as a buffer.
  */
-async function applyCSS(filepath: string, mainWindow: BrowserWindow) {
-    if (currentCssKey) await mainWindow.webContents.removeInsertedCSS(currentCssKey);
-    const rules = await readFile(filepath, 'utf8');
-    currentCssKey = await mainWindow?.webContents.insertCSS(rules);
+export async function readIcons(): Promise<Record<string, string>> {
+    const userDataPath = app.getPath('userData'); // Okay to not use a try catch here since this function comes after it originally.
+    const iconsFolderPath = path.join(userDataPath, 'icons');
+    const entries = await readdir(iconsFolderPath, { withFileTypes: true });
+    const iconsObject: Record<string, string> = {};
+
+    entries.forEach(async (icon) => {
+        iconsObject[icon.name] = (await readFile(path.join(iconsFolderPath, icon.name))).toString('base64') // No utf-8 so it reads as a buffer. Wont go through otherwise.
+    })
+
+    return iconsObject;
 }

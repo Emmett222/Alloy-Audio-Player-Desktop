@@ -3,6 +3,7 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { themeStartup } from './Theming/themeManager'
+import { iconStartup, readIcons } from './Theming/iconManager'
 
 function createWindow(): void {
   // Create the browser window.
@@ -29,6 +30,7 @@ function createWindow(): void {
 
   mainWindow.webContents.on('did-finish-load', () => {
     themeStartup(mainWindow).catch(console.error);
+    iconStartup(mainWindow).catch(console.error);
   })
 
   // HMR for renderer base on electron-vite cli.
@@ -54,8 +56,9 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window)
   })
 
-  // IPC test
-  ipcMain.on('ping', () => console.log('pong'))
+  ipcMain.handle('icons:get', async () => {
+    return await readIcons();
+  });
 
   createWindow()
 
