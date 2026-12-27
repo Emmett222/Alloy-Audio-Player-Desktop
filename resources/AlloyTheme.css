@@ -1,7 +1,19 @@
+/*
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+BASIC THEME FOR ALLOY AUDIO PLAYER DESKTOP
+Change or add variables and styles here. See source code for all the ids.
+Every element has it's own seperate id and shares classnames with others.
+For example, Fast Rewind is #fastRewindBtn, but also .playerBtn
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+
 :root {
     --background-grey: rgb(66, 66, 66);
+    --background-button: rgb(99, 99, 99);
     --border-color: rgb(108, 108, 108);
-    --text-color: rgb(255, 255, 255)
+    --button-hover-box-shadow: 0px 0px 12px 0px #ffffff;
+    --button-press-down: rgb(33, 33, 33);
+    --text-color: rgb(255, 255, 255);
 }
 
 html {
@@ -21,6 +33,12 @@ body {
     flex-direction: row;
     height: 100vh;
 }
+
+/*
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+NAVIGATION
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
 
 .navBar {
     border-right: 2px solid var(--border-color);
@@ -43,7 +61,7 @@ body {
 }
 
 .navButton:hover {
-    box-shadow: 0px 4px 12px 0px #ffffff;
+    box-shadow: var(--button-hover-box-shadow);
 }
 
 #mainAndPlayerContainer {
@@ -52,8 +70,40 @@ body {
     width: 100%;
 }
 
+/* 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+PLAYER
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+
 #playerContainer {
     border-top: 2px solid var(--border-color);
     margin-top: auto;
     width: 100%;
+    height: clamp(3cm, 15%, 10vh);
+}
+
+#bottomButtonsContainer {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+}
+
+.playerBtn {
+    width: 2cm;
+    height: 2cm;
+    background-color: var(--background-button);
+    border: 2px solid var(--border-color);
+    border-radius: 20vw;
+    /* Big number just to make them circles */
+    transition: box-shadow 0.3s ease;
+}
+
+/* Press down */
+.playerBtn:active {
+    border-color: var(--button-press-down);
+}
+
+.playerBtn:hover {
+    box-shadow: var(--button-hover-box-shadow);
 }
