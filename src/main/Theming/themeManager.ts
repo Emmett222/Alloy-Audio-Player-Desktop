@@ -3,7 +3,7 @@
  * it with the default theme.
  * 
  * @author Emmett Grebe
- * @version 12-23-2026
+ * @version 12-27-2026
  */
 import { app, BrowserWindow } from 'electron'
 import { watch } from 'node:fs';
@@ -48,7 +48,7 @@ export async function themeStartup(mainWindow: BrowserWindow) {
     // Make the watcher to keep an eye ons the style file and update when it changes.
     let debounceTimer: ReturnType<typeof setTimeout> | null = null
     const watcher = watch(themesFolderPath);
-    watcher.once('change', (_eventType, filename) => {
+    watcher.on('change', (_eventType, filename) => {
         // ~Keep in mind the OS will fire 3 change events from a single save.~
         if (filename === 'AlloyTheme.css') { // Editors use atomic saves so this avoids a crash.
             if (debounceTimer) clearTimeout(debounceTimer);

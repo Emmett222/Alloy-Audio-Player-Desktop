@@ -1,4 +1,4 @@
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, ipcRenderer } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
@@ -30,7 +30,7 @@ function createWindow(): void {
 
   mainWindow.webContents.on('did-finish-load', () => {
     themeStartup(mainWindow).catch(console.error);
-    iconStartup(mainWindow).catch(console.error);
+    iconStartup().catch(console.error);
   })
 
   // HMR for renderer base on electron-vite cli.

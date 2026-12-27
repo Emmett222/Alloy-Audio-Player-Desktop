@@ -8,30 +8,30 @@ For example, Fast Rewind is #fastRewindBtn, but also .playerBtn
 */
 
 :root {
-    --background-grey: rgb(66, 66, 66);
-    --background-button: rgb(99, 99, 99);
-    --border-color: rgb(108, 108, 108);
-    --button-hover-box-shadow: 0px 0px 12px 0px #ffffff;
-    --button-press-down: rgb(33, 33, 33);
-    --text-color: rgb(255, 255, 255);
+  --background-grey: rgb(66, 66, 66);
+  --background-button: rgb(94, 94, 94);
+  --border-color: rgb(108, 108, 108);
+  --button-hover-box-shadow: 0px 0px 12px 0px #ffffff;
+  --button-press-down: rgb(33, 33, 33);
+  --text-color: rgb(255, 255, 255);
 }
 
 html {
-    background-color: var(--background-grey);
-    color: var(--text-color);
-    font-family: Arial;
+  background-color: var(--background-grey);
+  color: var(--text-color);
+  font-family: Arial;
 }
 
 body {
-    /* Odd glitch here. Needs these two to make it stay within the window and not overflow a tiny tiny tiny bit.*/
-    padding: 0px;
-    margin: 0px;
+  /* Odd glitch here. Needs these two to make it stay within the window and not overflow a tiny tiny tiny bit.*/
+  padding: 0px;
+  margin: 0px;
 }
 
 #all {
-    display: flex;
-    flex-direction: row;
-    height: 100vh;
+  display: flex;
+  flex-direction: row;
+  height: 100vh;
 }
 
 /*
@@ -41,33 +41,35 @@ NAVIGATION
 */
 
 .navBar {
-    border-right: 2px solid var(--border-color);
-    display: flex;
-    flex-direction: column;
-    max-width: clamp(3cm, 15%, 10vw);
-    height: 100%;
+  border-right: 2px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  max-width: clamp(3cm, 15%, 10vw);
+  height: 100%;
+  overflow: auto;
 }
 
 .navButton {
-    border-radius: 10px;
-    user-select: none;
-    margin-right: 1vw;
+  border-radius: 10px;
+  user-select: none;
+  margin-right: 1vw;
+  margin-left: 1vw;
 
-    padding-top: 1vh;
-    padding-bottom: 1vh;
-    padding-left: 1vw;
+  padding-top: 1vh;
+  padding-bottom: 1vh;
+  padding-left: 1vw;
 
-    transition: box-shadow 0.3s ease;
+  transition: box-shadow 0.3s ease;
 }
 
 .navButton:hover {
-    box-shadow: var(--button-hover-box-shadow);
+  box-shadow: var(--button-hover-box-shadow);
 }
 
 #mainAndPlayerContainer {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
 }
 
 /* 
@@ -77,33 +79,79 @@ PLAYER
 */
 
 #playerContainer {
-    border-top: 2px solid var(--border-color);
-    margin-top: auto;
-    width: 100%;
-    height: clamp(3cm, 15%, 10vh);
+  border-top: 2px solid var(--border-color);
+  margin-top: auto;
+  width: 100%;
+  height: clamp(3cm, 4cm, 4cm);
 }
 
 #bottomButtonsContainer {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-around;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
 }
 
 .playerBtn {
-    width: 2cm;
-    height: 2cm;
-    background-color: var(--background-button);
-    border: 2px solid var(--border-color);
-    border-radius: 20vw;
-    /* Big number just to make them circles */
-    transition: box-shadow 0.3s ease;
+  width: 2cm;
+  height: 2cm;
+  background-color: var(--background-button);
+  border: 2px solid var(--border-color);
+  border-radius: 20vw;
+  /* Big number just to make them circles */
+  transition: box-shadow 0.3s ease;
+
+  /* Keeps the images in the middle */
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Press down */
 .playerBtn:active {
-    border-color: var(--button-press-down);
+  border-color: var(--button-press-down);
 }
 
 .playerBtn:hover {
-    box-shadow: var(--button-hover-box-shadow);
+  box-shadow: var(--button-hover-box-shadow);
+}
+
+.playerBtnImage {
+  filter: invert(1);
+}
+
+.playerBtnImage:active {
+  filter: invert(0);
+}
+
+#seekBarContainer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#seekBar {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 90%;
+  margin: 0.5cm;
+
+  border-radius: 20px;
+  
+  background: linear-gradient(
+    to right,
+    var(--border-color) 0%,
+    #1db954 var(--progress, 0%),
+    #444444 var(--progress, 0%),
+    #444444 100%
+  );
+}
+
+#seekBar::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  cursor: pointer;
 }

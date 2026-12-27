@@ -3,10 +3,9 @@
  * it with the default icons.
  * 
  * @author Emmett Grebe
- * @version 12-25-2026
+ * @version 12-27-2026
  */
-import { app, BrowserWindow, ipcMain } from 'electron'
-import { watch } from 'node:fs';
+import { app } from 'electron'
 import { constants, copyFile, mkdir, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -17,7 +16,7 @@ import path from 'node:path';
  * 
  * @param mainWindow The main window of the program.
  */
-export async function iconStartup(mainWindow: BrowserWindow) {
+export async function iconStartup() {
     let userDataPath: string;
     try { // If user somehow has no user data folder.
         userDataPath = app.getPath('userData');
@@ -31,36 +30,18 @@ export async function iconStartup(mainWindow: BrowserWindow) {
 
     await mkdir(iconsFolderPath, { recursive: true }); // Does nothing if it already exists.
     const entries = await readdir(defaultIconsSourcePath, { withFileTypes: true });
-    entries.forEach(async (icon) => { // Put all the default icon images in the icons folder.
+    // Put all the default icon images in the icons folder.
+    for (const icon of entries) { // For loop instead of forEach so it waits for every await.
+        if (!icon.isFile()) continue; // Just in case a folder is added to the directory.
         try {
             const iconPath = path.join(defaultIconsSourcePath, icon.name);
-            await copyFile(iconPath, iconsFolderPath, constants.COPYFILE_EXCL); // COPYFILE_EXCL makes it so that it doesn't overwrite if its already there.
+            await copyFile(iconPath, path.join(iconsFolderPath, icon.name), constants.COPYFILE_EXCL); // COPYFILE_EXCL makes it so that it doesn't overwrite if its already there.
         } catch (error) {
             if ((error as NodeJS.ErrnoException).code !== 'EEXIST') { // Does nothing if the file already exists.
                 throw error;
             }
         }
-    })
-
-
-
-
-    // Make the watcher to keep an eye ons the icons files and update when any of them changes.
-    let debounceTimer: ReturnType<typeof setTimeout> | null = null
-    const watcher = watch(iconsFolderPath);
-    watcher.once('change', (_eventType, _filename) => {
-        // ~Keep in mind the OS will fire 3 change events from a single save.~
-        if (debounceTimer) clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(() => {
-            debounceTimer = null;
-            mainWindow.webContents.send('icons:updated', readIcons())
-        }, 100);
-
-    })
-    mainWindow.on('close', () => {
-        watcher.close();
-        if (debounceTimer) clearTimeout(debounceTimer);
-    });
+    }
 }
 
 /**
@@ -76,9 +57,10 @@ export async function readIcons(): Promise<Record<string, string>> {
     const entries = await readdir(iconsFolderPath, { withFileTypes: true });
     const iconsObject: Record<string, string> = {};
 
-    entries.forEach(async (icon) => {
-        iconsObject[icon.name] = (await readFile(path.join(iconsFolderPath, icon.name))).toString('base64') // No utf-8 so it reads as a buffer. Wont go through otherwise.
-    })
+    for (const icon of entries) { // For loop instead of forEach so it waits for every await.
+        if (!icon.isFile()) continue; // Just in case a folder is added to the directory.
+        iconsObject[icon.name] = "data:image/png;base64," + (await readFile(path.join(iconsFolderPath, icon.name))).toString('base64') // No utf-8 so it reads as a buffer. Wont go through otherwise.
+    }
 
     return iconsObject;
 }
