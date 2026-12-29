@@ -28,10 +28,43 @@ body {
   margin: 0px;
 }
 
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.on {
+  filter: brightness(0) saturate(100%) invert(58%) sepia(69%) saturate(485%)
+    hue-rotate(89deg) brightness(95%) contrast(92%) !important;
+}
+
+.off {
+  filter: brightness(0) saturate(100%) invert(16%) sepia(99%) saturate(7404%)
+    hue-rotate(4deg) brightness(95%) contrast(118%) !important;
+}
+
+.verticalRangeBar {
+  writing-mode: vertical-lr;
+  direction: rtl;
+}
+
+.vertSliderWithLabels {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 1vw;
+}
+
 #all {
   display: flex;
   flex-direction: row;
   height: 100vh;
+}
+
+#mainAndPlayerContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
 }
 
 /*
@@ -52,6 +85,7 @@ NAVIGATION
 .navButton {
   border-radius: 10px;
   user-select: none;
+  margin-top: 0px;
   margin-right: 1vw;
   margin-left: 1vw;
 
@@ -80,9 +114,9 @@ PLAYER
 
 #playerContainer {
   border-top: 2px solid var(--border-color);
-  margin-top: auto;
   width: 100%;
   height: clamp(3cm, 4cm, 4cm);
+  margin-top: 0px;
 }
 
 #bottomButtonsContainer {
@@ -137,7 +171,7 @@ PLAYER
   margin: 0.5cm;
 
   border-radius: 20px;
-  
+
   background: linear-gradient(
     to right,
     var(--border-color) 0%,
@@ -154,4 +188,94 @@ PLAYER
   border-radius: 50%;
   background: #ffffff;
   cursor: pointer;
+}
+
+/* 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+TABS
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+
+#tabContainer {
+  height: 20cm;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.tabModal-Wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.tabModal-Tab {
+  border: 2px solid var(--border-color);
+  border-bottom: none;
+  width: 3vw;
+}
+
+.tabModal-Image {
+  filter: invert();
+  width: 3vw;
+}
+
+.tabModal-Modal {
+  display: none;
+  border: 2px solid var(--border-color);
+  border-bottom: none;
+}
+
+.tabModal-Modal.open {
+  display: flex;
+  flex-direction: row;
+}
+
+/* 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+MIXER TAB
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+
+#mixerSliders {
+  display: flex;
+  flex-direction: row;
+}
+
+.mixerSlider {
+  -webkit-appearance: none; 
+  appearance: none;
+  background: linear-gradient(
+    to top,
+    var(--border-color) 0%,
+    #1db954 var(--progress, 0%),
+    #444444 var(--progress, 0%),
+    #444444 100%
+  ) !important;
+}
+
+.mixerSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+/* 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+SHUFFLE TAB
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+
+#shuffleBtns {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-evenly;
+}
+
+#shuffleBtns > button {
+  margin: 0.5vw;
 }

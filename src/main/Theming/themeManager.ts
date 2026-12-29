@@ -55,7 +55,7 @@ export async function themeStartup(mainWindow: BrowserWindow) {
             debounceTimer = setTimeout(() => {
                 debounceTimer = null;
                 applyCSS(themeFilePath, mainWindow);
-            }, 100);
+            }, 200);
         }
     })
     mainWindow.on('close', () => {
