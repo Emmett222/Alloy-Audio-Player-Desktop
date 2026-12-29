@@ -3,6 +3,7 @@ import Player from './Player/Player'
 import MixerTray from './Trays/MixerTray'
 import QueueTray from './Trays/QueueTray'
 import ShuffleTray from './Trays/ShuffleTray'
+import VolumeTray from './Trays/VolumeTray'
 
 function App(): React.JSX.Element {
   const icons = useIcons()
@@ -38,6 +39,7 @@ function App(): React.JSX.Element {
       <div id="mainAndPlayerContainer">
         <div id="mainContainer" className="container"></div>
         <div id="tabContainer">
+          <VolumeTray />
           <MixerTray />
           <ShuffleTray />
           <QueueTray />

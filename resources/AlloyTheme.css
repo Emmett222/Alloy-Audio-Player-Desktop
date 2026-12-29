@@ -46,6 +46,7 @@ img {
 .verticalRangeBar {
   writing-mode: vertical-lr;
   direction: rtl;
+  border-radius: 20px;
 }
 
 .vertSliderWithLabels {
@@ -53,6 +54,10 @@ img {
   flex-direction: column;
   align-items: center;
   margin: 1vw;
+}
+
+.vertSliderWithLabels > p {
+  user-select: none;
 }
 
 #all {

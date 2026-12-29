@@ -17,6 +17,7 @@ function Player(): React.JSX.Element {
         <input
           id="seekBar"
           type="range"
+          value={progressPercent}
           onChange={(e) => setProgressPercent(Number(e.target.value))}
           style={{ '--progress': `${progressPercent}%` } as React.CSSProperties}
         />
