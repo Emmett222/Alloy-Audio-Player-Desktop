@@ -1,1 +1,1 @@
-/home/emmett/Documents/GitHub/Alloy-Audio-Player-Desktop/sidecar-scraper/target/debug/sidecar-scraper: /home/emmett/Documents/GitHub/Alloy-Audio-Player-Desktop/sidecar-scraper/src/ReadTracks.rs /home/emmett/Documents/GitHub/Alloy-Audio-Player-Desktop/sidecar-scraper/src/main.rs
+/home/emmett/GitHub/Alloy-Audio-Player-Desktop/sidecar-scraper/target/debug/sidecar-scraper: /home/emmett/GitHub/Alloy-Audio-Player-Desktop/sidecar-scraper/src/ReadTracks.rs /home/emmett/GitHub/Alloy-Audio-Player-Desktop/sidecar-scraper/src/main.rs
