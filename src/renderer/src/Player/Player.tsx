@@ -23,7 +23,7 @@ function Player(): React.JSX.Element {
         />
       </div>
       <div id="bottomButtonsContainer">
-        <button id="fastRewindBtn" className="playerBtn">
+        <button id="fastRewindBtn" className="playerBtn darkenOnClick glowOnHover">
           <img
             id="fastRewindBtnImage"
             className="playerBtnImage"
@@ -31,7 +31,7 @@ function Player(): React.JSX.Element {
             src={icons['skip_previous.png']}
           ></img>
         </button>
-        <button id="rewind30Btn" className="playerBtn">
+        <button id="rewind30Btn" className="playerBtn darkenOnClick glowOnHover">
           <img
             id="rewind30BtnImage"
             className="playerBtnImage"
@@ -39,7 +39,7 @@ function Player(): React.JSX.Element {
             src={icons['rewind_30.png']}
           ></img>
         </button>
-        <button id="rewind5Btn" className="playerBtn">
+        <button id="rewind5Btn" className="playerBtn darkenOnClick glowOnHover">
           <img
             id="rewind5BtnImage"
             className="playerBtnImage"
@@ -47,7 +47,7 @@ function Player(): React.JSX.Element {
             src={icons['rewind_5.png']}
           ></img>
         </button>
-        <button id="playPauseBtn" className="playerBtn" onClick={handlePause}>
+        <button id="playPauseBtn" className="playerBtn darkenOnClick glowOnHover" onClick={handlePause}>
           <img
             id="playPauseBtnImage"
             className="playerBtnImage"
@@ -55,7 +55,7 @@ function Player(): React.JSX.Element {
             src={isPlaying ? icons['pause.png'] : icons['play.png']}
           ></img>
         </button>
-        <button id="forward5Btn" className="playerBtn">
+        <button id="forward5Btn" className="playerBtn darkenOnClick glowOnHover">
           <img
             id="forward5BtnImage"
             className="playerBtnImage"
@@ -63,7 +63,7 @@ function Player(): React.JSX.Element {
             src={icons['forward_5.png']}
           ></img>
         </button>
-        <button id="forward30Btn" className="playerBtn">
+        <button id="forward30Btn" className="playerBtn darkenOnClick glowOnHover">
           <img
             id="forward30BtnImage"
             className="playerBtnImage"
@@ -71,7 +71,7 @@ function Player(): React.JSX.Element {
             src={icons['forward_30.png']}
           ></img>
         </button>
-        <button id="fastForwardBtn" className="playerBtn">
+        <button id="fastForwardBtn" className="playerBtn darkenOnClick glowOnHover">
           <img
             id="fastForwardBtnImage"
             className="playerBtnImage"

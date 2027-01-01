@@ -7,6 +7,13 @@ For example, Fast Rewind is #fastRewindBtn, but also .playerBtn
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
+/*
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+MAIN GLOBAL STUFF
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+
+/* Global values */
 :root {
   --background-grey: rgb(66, 66, 66);
   --background-button: rgb(94, 94, 94);
@@ -16,6 +23,7 @@ For example, Fast Rewind is #fastRewindBtn, but also .playerBtn
   --text-color: rgb(255, 255, 255);
 }
 
+/* Html */
 html {
   background-color: var(--background-grey);
   color: var(--text-color);
@@ -33,6 +41,7 @@ img {
   user-select: none;
 }
 
+/* Buttons */
 .on {
   filter: brightness(0) saturate(100%) invert(58%) sepia(69%) saturate(485%)
     hue-rotate(89deg) brightness(95%) contrast(92%) !important;
@@ -43,6 +52,17 @@ img {
     hue-rotate(4deg) brightness(95%) contrast(118%) !important;
 }
 
+.darkenOnClick:active {
+  border-color: black;
+  color: black;
+  filter: invert(0);
+}
+
+.glowOnHover:hover {
+  box-shadow: var(--button-hover-box-shadow);
+}
+
+/* Sliders */
 .verticalRangeBar {
   writing-mode: vertical-lr;
   direction: rtl;
@@ -60,6 +80,7 @@ img {
   user-select: none;
 }
 
+/* Main components */
 #all {
   display: flex;
   flex-direction: row;
@@ -70,6 +91,10 @@ img {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+}
+
+.centerContainer {
+  height: 100%;
 }
 
 /*
@@ -145,15 +170,6 @@ PLAYER
   justify-content: center;
 }
 
-/* Press down */
-.playerBtn:active {
-  border-color: var(--button-press-down);
-}
-
-.playerBtn:hover {
-  box-shadow: var(--button-hover-box-shadow);
-}
-
 .playerBtnImage {
   filter: invert(1);
 }
@@ -202,11 +218,14 @@ TABS
 */
 
 #tabContainer {
-  height: 20cm;
   display: flex;
   flex-direction: row;
   align-items: flex-end;
   justify-content: flex-end;
+  
+  position: fixed;
+  bottom: 153px;
+  right: 0px;
 }
 
 .tabModal-Wrapper {
@@ -283,4 +302,40 @@ SHUFFLE TAB
 
 #shuffleBtns > button {
   margin: 0.5vw;
+}
+
+/* 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+MAIN SCREEN CONTAINER
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+#mainContainer {
+  display: flex;
+  flex: 1;
+}
+
+.screenButton {
+  background-color: transparent;
+  color: white;
+  border: 2px solid var(--border-color);
+  border-radius: 20px;
+  width: 14vw;
+  font-size: 1.2rem;
+  padding: 0.5vw;
+  transition: box-shadow 0.3s ease;
+}
+
+/* 
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ADD MUSIC SCREEN
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+*/
+
+#addMusicContainer {
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  flex: 1;
 }
