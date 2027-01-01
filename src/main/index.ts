@@ -1,9 +1,10 @@
 import { app, shell, BrowserWindow, ipcMain, ipcRenderer } from 'electron'
-import { join } from 'path'
+import path, { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { themeStartup } from './Theming/themeManager'
 import { iconStartup, readIcons } from './Theming/iconManager'
+import { addManyTracks, addOneTrack } from './db/tracksDB'
 
 function createWindow(): void {
   // Create the browser window.
@@ -60,6 +61,47 @@ app.whenReady().then(() => {
     return await readIcons();
   });
 
+  // Mostly used in using the player to play one song from a file explorer.
+  ipcMain.handle('rust:parseFile', async (_event, filePath: string) => {
+
+  })
+
+  // Event does nothing. Just there to make IPC happy.
+  ipcMain.handle('db:addOneTrack', async (_event, filePath: string) => {
+    // Different on Windows
+    const rustExec = process.platform === 'win32' ? 'sidecar-scraper.exe' : 'sidecar-scraper'
+    // Dev vs Packaged
+    const rustPath = app.isPackaged
+      ? path.join(process.resourcesPath, 'bin', rustExec)
+      : path.join(app.getAppPath(), 'sidecar-scraper', 'target', 'release', rustExec)
+
+    // Run the Rust
+    const { stdout } = await execFileAsync(rustPath, ['single', filePath], {
+      maxBuffer: 1024 * 1024 * 50
+    })
+
+    const track = JSON.parse(stdout)
+    addOneTrack(track)
+  })
+
+  // Event does nothing. Just there to make IPC happy.
+  ipcMain.handle('db:addManyTracks', async (_event, folderPath: string) => {
+    // Different on Windows
+    const rustExec = process.platform === 'win32' ? 'sidecar-scraper.exe' : 'sidecar-scraper'
+    // Dev vs Packaged
+    const rustPath = app.isPackaged
+      ? path.join(process.resourcesPath, 'bin', rustExec)
+      : path.join(app.getAppPath(), 'sidecar-scraper', 'target', 'release', rustExec)
+
+    // Run the Rust
+    const { stdout } = await execFileAsync(rustPath, ['folder', folderPath], {
+      maxBuffer: 1024 * 1024 * 50
+    })
+
+    const tracks = JSON.parse(stdout)
+    addManyTracks(tracks)
+  })
+
   createWindow()
 
   app.on('activate', function () {
@@ -78,5 +120,9 @@ app.on('window-all-closed', () => {
   }
 })
 
+
+function execFileAsync(binPath: any, arg1: any[], arg2: { maxBuffer: number }): { stdout: any } | PromiseLike<{ stdout: any }> {
+  throw new Error('Function not implemented.')
+}
 // In this file you can include the rest of your app's specific main process
 // code. You can also put them in separate files and require them here.

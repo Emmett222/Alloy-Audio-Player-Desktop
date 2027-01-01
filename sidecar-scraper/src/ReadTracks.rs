@@ -10,8 +10,8 @@ struct Track {
     title: String,
     artist: String,
     album: String,
-    year: String,
-    length: String,
+    year: Option<u16>,
+    length: u16,
     path: String,
 }
 
@@ -25,11 +25,8 @@ pub fn read_file(file_path: String) -> Option<Value> {
         title: tags.and_then(|t| t.title()).as_deref().unwrap_or("Unknown").to_string(),
         artist: tags.and_then(|t| t.artist()).as_deref().unwrap_or("Unknown").to_string(),
         album: tags.and_then(|t| t.album()).as_deref().unwrap_or("Unknown").to_string(),
-        year: tags
-            .and_then(|t| t.date())
-            .map(|d| d.to_string())
-            .unwrap_or_else(|| "Unknown".to_string()),
-        length: props.duration().as_secs().to_string(),
+        year: tags.and_then(|t| t.date()).map(|d| d.year),
+        length: props.duration().as_secs(),
         path: file_path,
     };
 
