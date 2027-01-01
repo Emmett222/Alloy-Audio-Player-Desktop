@@ -52,13 +52,13 @@ img {
     hue-rotate(4deg) brightness(95%) contrast(118%) !important;
 }
 
-.darkenOnClick:active {
+.onClick:active {
   border-color: black;
   color: black;
   filter: invert(0);
 }
 
-.glowOnHover:hover {
+.onHover:hover {
   box-shadow: var(--button-hover-box-shadow);
 }
 
